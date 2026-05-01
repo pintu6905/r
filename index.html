@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Exam Codes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', sans-serif; padding: 16px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 14px; color: #58a6ff; letter-spacing: 0.5px; }
+  .search { width: 100%; padding: 10px 14px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; color: #e6edf3; font-size: 14px; margin-bottom: 12px; }
+  .search:focus { outline: none; border-color: #58a6ff; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab { padding: 5px 12px; border: 1px solid #30363d; border-radius: 999px; font-size: 12px; cursor: pointer; background: #161b22; color: #8b949e; }
+  .tab.active, .tab:hover { background: #21262d; color: #e6edf3; border-color: #58a6ff; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 13px; background: #21262d; border-bottom: 1px solid #30363d; gap: 8px; }
+  .card-title { font-size: 13px; font-weight: 500; color: #e6edf3; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; margin-right: 6px; font-weight: 500; white-space: nowrap; }
+  .df   { background: #0d419d33; color: #58a6ff;  border: 1px solid #0d419d; }
+  .stat { background: #1a7f3733; color: #3fb950;  border: 1px solid #1a7f37; }
+  .plot { background: #9e6a0333; color: #d29922;  border: 1px solid #9e6a03; }
+  .misc { background: #6e40c933; color: #bc8cff;  border: 1px solid #6e40c9; }
+  .wc   { background: #0e676733; color: #39d0d8;  border: 1px solid #0e6767; }
+  .sent { background: #8b000033; color: #ff7b72;  border: 1px solid #8b0000; }
+  .ct   { background: #3d280033; color: #e3b341;  border: 1px solid #3d2800; }
+  .disp { background: #1b2a1b33; color: #56d364;  border: 1px solid #1b2a1b; }
+  .copy-btn { font-size: 11px; padding: 4px 10px; border: 1px solid #30363d; border-radius: 6px; cursor: pointer; background: #21262d; color: #8b949e; flex-shrink: 0; }
+  .copy-btn:hover { background: #30363d; color: #e6edf3; }
+  .copy-btn.ok { color: #3fb950; border-color: #3fb950; }
+  pre { padding: 12px 14px; font-size: 12px; line-height: 1.7; overflow-x: auto; color: #e6edf3; font-family: 'Consolas','Courier New',monospace; white-space: pre; }
+  .count { font-size: 12px; color: #8b949e; margin-bottom: 10px; }
+  .fix { font-size: 10px; color: #e3b341; background: #3d280055; border: 1px solid #6e4e00; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<h1>R Exam Cheat Sheet</h1>
+<input class="search" type="text" id="q" placeholder="Search code or topic..." oninput="doFilter()">
+<div class="tabs">
+  <span class="tab active"  onclick="setTopic('all',this)">All</span>
+  <span class="tab" onclick="setTopic('df',this)">Data Frame</span>
+  <span class="tab" onclick="setTopic('stat',this)">Statistics</span>
+  <span class="tab" onclick="setTopic('plot',this)">Plots</span>
+  <span class="tab" onclick="setTopic('misc',this)">Cov / R2</span>
+  <span class="tab" onclick="setTopic('wc',this)">Word Cloud</span>
+  <span class="tab" onclick="setTopic('sent',this)">Sentiment</span>
+  <span class="tab" onclick="setTopic('ct',this)">Central Tendency</span>
+  <span class="tab" onclick="setTopic('disp',this)">Dispersion</span>
+</div>
+<div class="count" id="cnt"></div>
+<div id="cards"></div>
+
+<script>
+const snippets = [
+
+  {id:1,topic:"df",badge:"df",label:"Data Frame",title:"Create full sdb data frame",fixed:false,code:
+`sdb <- data.frame(
+  stuid = c("S001","S002","S003","S004","S005"),
+  prog  = factor(c("BBA","MBA","BBA","PhD","MBA")),
+  sname = c("Aarav Sharma","Priya Mehta","Rohan Gupta","Sneha Iyer","Karan Verma"),
+  y     = as.integer(c(2021,2020,2021,2019,2020)),
+  rno   = c("R101","R102","R103","R104","R105"),
+  gend  = factor(c("Male","Female","Male","Female","Male")),
+  cgpa  = c(8.5, 9.1, 7.8, 9.6, 8.2),
+  grd   = factor(c("B+","A","B","A+","B+"),
+                 levels=c("B","B+","A","A+"), ordered=TRUE),
+  gna   = c(25000,32000,21000,40000,28000)
+)
+sdb$tax  <- sdb$gna * 0.10
+sdb$nna  <- sdb$gna - sdb$tax
+sdb$aatd <- c(88.5,92.0,78.5,95.5,85.0)
+print(sdb)
+str(sdb)`},
+
+  {id:2,topic:"df",badge:"df",label:"Data Frame",title:"Ordered / ordinal factor",fixed:false,code:
+`grd <- factor(c("B+","A","B","A+","B+"),
+             levels  = c("B","B+","A","A+"),
+             ordered = TRUE)
+levels(grd)
+is.ordered(grd)`},
+
+  {id:3,topic:"df",badge:"df",label:"Data Frame",title:"Check structure and classes",fixed:false,code:
+`str(sdb)
+class(sdb$stuid)
+class(sdb$prog)
+class(sdb$grd)
+class(sdb$cgpa)`},
+
+  {id:4,topic:"stat",badge:"stat",label:"Statistics",title:"Mean, Median, SD, Range, Quartiles, IQR (loop)",fixed:false,code:
+`num_vars <- sdb[, c("cgpa","gna","tax","nna","aatd")]
+
+for (var in names(num_vars)) {
+  x <- num_vars[[var]]
+  cat("\nVariable:", var)
+  cat("\n  Mean    :", mean(x))
+  cat("\n  Median  :", median(x))
+  cat("\n  SD      :", sd(x))
+  cat("\n  Range   :", range(x)[1], "to", range(x)[2])
+  cat("\n  Q1      :", quantile(x, 0.25))
+  cat("\n  Q2      :", quantile(x, 0.50))
+  cat("\n  Q3      :", quantile(x, 0.75))
+  cat("\n  IQR     :", IQR(x))
+  cat("\n")
+}`},
+
+  {id:5,topic:"stat",badge:"stat",label:"Statistics",title:"Quick summary() shortcut",fixed:false,code:
+`summary(sdb[, c("cgpa","gna","tax","nna","aatd")])`},
+
+  {id:6,topic:"stat",badge:"stat",label:"Statistics",title:"Individual stat functions",fixed:false,code:
+`mean(sdb$cgpa)
+median(sdb$cgpa)
+sd(sdb$cgpa)
+var(sdb$cgpa)
+range(sdb$cgpa)
+diff(range(sdb$cgpa))     # range width
+quantile(sdb$cgpa)        # all quartiles
+quantile(sdb$cgpa, 0.25)  # Q1
+quantile(sdb$cgpa, 0.75)  # Q3
+IQR(sdb$cgpa)`},
+
+  {id:7,topic:"plot",badge:"plot",label:"Plot",title:"Histogram of net internship amount",fixed:false,code:
+`hist(sdb$nna,
+     main   = "Histogram of Net Internship Amount",
+     xlab   = "Net Internship Amount (INR)",
+     ylab   = "Frequency",
+     col    = "steelblue",
+     border = "white",
+     breaks = 5)`},
+
+  {id:8,topic:"plot",badge:"plot",label:"Plot",title:"Box plot of CGPA",fixed:false,code:
+`boxplot(sdb$cgpa,
+        main   = "Box Plot of Student CGPA",
+        ylab   = "CGPA",
+        col    = "lightgreen",
+        border = "darkgreen")`},
+
+  {id:9,topic:"plot",badge:"plot",label:"Plot",title:"Scatter plot of gross internship amount",fixed:false,code:
+`plot(x    = 1:nrow(sdb),
+     y    = sdb$gna,
+     main = "Scatter Plot of Gross Internship Amount",
+     xlab = "Student Index",
+     ylab = "Gross Internship Amount (INR)",
+     pch  = 19,
+     col  = "darkorange",
+     cex  = 1.5)
+text(x=1:nrow(sdb), y=sdb$gna,
+     labels=sdb$sname, pos=3, cex=0.75)`},
+
+  {id:10,topic:"plot",badge:"plot",label:"Plot",title:"Bar plot of programme (factor)",fixed:false,code:
+`barplot(table(sdb$prog),
+        main = "Bar Plot of Programme",
+        xlab = "Programme",
+        ylab = "Count",
+        col  = "skyblue")`},
+
+  {id:11,topic:"misc",badge:"misc",label:"Cov/Cor",title:"Covariance and correlation: CGPA vs NNA",fixed:false,code:
+`cov_val <- cov(sdb$cgpa, sdb$nna)
+cor_val <- cor(sdb$cgpa, sdb$nna)
+cat("Covariance  (CGPA vs NNA):", cov_val, "\n")
+cat("Correlation (CGPA vs NNA):", cor_val, "\n")
+# Positive cov  = both move in same direction
+# cor near +1   = strong positive linear relationship`},
+
+  {id:12,topic:"misc",badge:"misc",label:"R2",title:"Coefficient of determination: AATD vs GNA",fixed:false,code:
+`cor_val   <- cor(sdb$aatd, sdb$gna)
+r_squared <- cor_val^2
+cat("Correlation (AATD vs GNA):", cor_val, "\n")
+cat("R-squared                :", r_squared, "\n")
+# R2 = proportion of variance in GNA explained by AATD
+# e.g. R2=0.75 means 75% of variation in GNA is due to AATD`},
+
+  {id:13,topic:"misc",badge:"misc",label:"Cov/Cor",title:"Full covariance and correlation matrix",fixed:false,code:
+`num_data <- sdb[, c("cgpa","gna","nna","aatd")]
+cov(num_data)
+cor(num_data)`},
+
+  /* ── WORD CLOUD ── */
+  {id:14,topic:"wc",badge:"wc",label:"Word Cloud",title:"Install and load all required packages",fixed:false,code:
+`# Install all required packages at once
+install.packages(c("tm","NLP","RColorBrewer","wordcloud","SnowballC"))
+
+# tm           - Text Mining
+# NLP          - Natural Language Processing
+# RColorBrewer - Color palettes
+# wordcloud    - Word cloud visualization
+# SnowballC    - Word stemming
+
+library(tm)
+library(NLP)
+library(RColorBrewer)
+library(wordcloud)
+library(SnowballC)`},
+
+  {id:15,topic:"wc",badge:"wc",label:"Word Cloud",title:"Load crude dataset and clean corpus",fixed:false,code:
+`# Load the built-in crude dataset
+data(crude)
+summary(crude)
+
+# Clean and preprocess
+corpus <- tm_map(crude, content_transformer(tolower))
+corpus <- tm_map(corpus, removePunctuation)
+corpus <- tm_map(corpus, removeNumbers)
+corpus <- tm_map(corpus, removeWords, stopwords("english"))
+corpus <- tm_map(corpus, stripWhitespace)
+corpus <- tm_map(corpus, stemDocument)`},
+
+  {id:16,topic:"wc",badge:"wc",label:"Word Cloud",title:"Document Term Matrix and word frequencies",fixed:false,code:
+`# Create Document Term Matrix
+dtm <- DocumentTermMatrix(corpus)
+inspect(dtm[1:5, 1:10])
+
+# Calculate word frequencies
+freq        <- colSums(as.matrix(dtm))
+freq_sorted <- sort(freq, decreasing = TRUE)
+head(freq_sorted, 10)`},
+
+  {id:17,topic:"wc",badge:"wc",label:"Word Cloud",title:"Generate word cloud",fixed:false,code:
+`set.seed(1234)
+wordcloud(
+  words        = names(freq),
+  freq         = freq,
+  max.words    = 100,
+  random.order = FALSE,
+  colors       = brewer.pal(8, "Dark2")
+)`},
+
+  /* ── SENTIMENT ANALYSIS ── */
+  {id:18,topic:"sent",badge:"sent",label:"Sentiment",title:"NRC sentiment scores on text vector",fixed:true,code:
+`library(syuzhet)
+
+# 'text_data' must be a character vector
+# Example:
+text_data <- c("I am very happy today","This is terrible","Great wonderful work")
+
+sentiment_scores <- get_nrc_sentiment(text_data)
+sentiment_scores
+print(colSums(sentiment_scores))`},
+
+  {id:19,topic:"sent",badge:"sent",label:"Sentiment",title:"Bar plot of sentiment distribution",fixed:false,code:
+`barplot(
+  colSums(sentiment_scores),
+  las  = 2,
+  col  = rainbow(10),
+  main = "Sentiment Analysis of Responses",
+  ylab = "Frequency"
+)`},
+
+  {id:20,topic:"sent",badge:"sent",label:"Sentiment",title:"Read speech.txt and preprocess corpus",fixed:true,code:
+`library(tm)
+library(readr)
+
+# Read lines from text file
+text   <- read_lines("speech.txt")
+text
+class(text)
+
+# Build VCorpus and clean
+corpus <- VCorpus(VectorSource(text))
+corpus <- tm_map(corpus, content_transformer(tolower))
+sapply(corpus, content)
+corpus <- tm_map(corpus, removePunctuation)
+sapply(corpus, content)`},
+
+  /* ── CENTRAL TENDENCY ── */
+  {id:21,topic:"ct",badge:"ct",label:"Central Tendency",title:"Mean, median, quartiles",fixed:false,code:
+`data <- c(10, 20, 30, 40, 50, 60, 70)
+
+# Arithmetic mean
+m  <- mean(data)
+m
+
+# Median
+md <- median(data)
+md
+
+# Quartiles (Q1, Q2, Q3)
+q  <- quantile(data, probs = c(0.25, 0.50, 0.75))
+q`},
+
+  {id:22,topic:"ct",badge:"ct",label:"Central Tendency",title:"Geometric mean and harmonic mean",fixed:false,code:
+`install.packages("psych")
+library(psych)
+
+data <- c(10, 20, 30, 40, 50, 60, 70)
+
+gm <- geometric.mean(data)
+gm
+
+hm <- harmonic.mean(data)
+hm`},
+
+  {id:23,topic:"ct",badge:"ct",label:"Central Tendency",title:"Mode using custom function",fixed:true,code:
+`data <- c(13, 17, 17, 18, 18, 18, 20, 23, 19, 35)
+
+# Custom mode function (R has no built-in mode for statistics)
+mode_func <- function(x) {
+  u    <- unique(x)
+  freq <- tabulate(match(x, u))
+  return(u[freq == max(freq)])
+}
+
+m <- mode_func(data)
+m`},
+
+  {id:24,topic:"ct",badge:"ct",label:"Central Tendency",title:"Simple Moving Average (SMA)",fixed:true,code:
+`install.packages("TTR")
+library(TTR)
+
+data <- c(34, 39, 77, 38, 89, 78, 56, 77, 99, 45, 56)
+sma  <- SMA(data, n = 3)
+sma
+
+# Plot original data
+plot(data, type = "l", col = "blue",
+     main = "Simple Moving Average",
+     xlab = "Time", ylab = "Value")
+
+# Overlay SMA  -- use lines() not line()
+lines(sma, col = "red")`},
+
+  {id:25,topic:"ct",badge:"ct",label:"Central Tendency",title:"Central tendency on BDA dataset (imported)",fixed:true,code:
+`install.packages("readxl")
+library(readxl)
+library(psych)
+
+# Import: BDA <- read_excel("yourfile.xlsx")
+# Or use Import Dataset button in RStudio
+
+summary(BDA)
+
+am   <- sapply(BDA, mean,           na.rm = TRUE)
+hm   <- sapply(BDA, harmonic.mean)
+gm   <- sapply(BDA, geometric.mean)
+med  <- sapply(BDA, median,         na.rm = TRUE)
+quar <- sapply(BDA, quantile,       na.rm = TRUE)
+
+am
+hm
+gm
+med
+quar`},
+
+  /* ── DISPERSION ── */
+  {id:26,topic:"disp",badge:"disp",label:"Dispersion",title:"Range, quartile deviation, IQR",fixed:false,code:
+`data <- c(3, 7, 8, 5, 12, 10, 15)
+
+# Range
+range(data)
+diff(range(data))        # range as a single number
+
+# Quartiles
+q  <- quantile(data)
+q
+Q1 <- quantile(data, 0.25)
+Q3 <- quantile(data, 0.75)
+Q1
+Q3
+
+# IQR
+iqr_val <- IQR(data)
+
+# Coefficient of Quartile Deviation
+cqd <- iqr_val / (Q1 + Q3)
+iqr_val
+cqd`},
+
+  {id:27,topic:"disp",badge:"disp",label:"Dispersion",title:"Variance, SD, Coefficient of Variation",fixed:false,code:
+`data <- c(3, 4, 7, 5, 9, 8, 5, 3)
+
+var_val  <- var(data)
+sd_val   <- sd(data)
+mean_val <- mean(data)
+
+# Coefficient of Variation (CV)
+cv <- sd_val / mean_val
+
+var_val
+sd_val
+mean_val
+cv`},
+
+  {id:28,topic:"disp",badge:"disp",label:"Dispersion",title:"Skewness and Kurtosis",fixed:false,code:
+`install.packages("moments")
+library(moments)
+
+data <- c(3, 4, 7, 5, 9, 8, 5, 3)
+
+sk <- skewness(data)
+kt <- kurtosis(data)
+sk
+kt
+# Positive sk = right skewed | Negative sk = left skewed
+# kt > 3 = leptokurtic (peaked)
+# kt < 3 = platykurtic (flat)`},
+
+  {id:29,topic:"disp",badge:"disp",label:"Dispersion",title:"Covariance and correlation (two vectors)",fixed:false,code:
+`x <- c(10, 20, 30)
+y <- c(5,  15, 25)
+
+cov(x, y)
+cor(x, y)`},
+
+  {id:30,topic:"disp",badge:"disp",label:"Dispersion",title:"Covariance matrix from data frame",fixed:false,code:
+`df <- data.frame(
+  x = c(2,  4,  7,  8,  10, 15),
+  y = c(5,  6,  8,  9,  10, 11),
+  z = c(5,  8,  9,  12, 14, 15)
+)
+df
+
+cvm <- cov(df)
+cvm`}
+
+];
+
+let activeTopic = "all";
+
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function render(list){
+  const c = document.getElementById("cards");
+  c.innerHTML = "";
+  document.getElementById("cnt").textContent =
+    list.length === snippets.length
+      ? "All " + snippets.length + " snippets"
+      : list.length + " of " + snippets.length + " snippets";
+  if(!list.length){
+    c.innerHTML = '<p style="color:#8b949e;font-size:13px;padding:8px 0">No results found.</p>';
+    return;
+  }
+  list.forEach(s => {
+    c.innerHTML += `<div class="card">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0">
+          <span class="badge ${s.badge}">${s.label}</span>
+          <span class="card-title">${s.title}</span>
+          ${s.fixed ? '<span class="fix">bug fixed</span>' : ''}
+        </div>
+        <button class="copy-btn" onclick="cp(${s.id},this)">Copy</button>
+      </div>
+      <pre>${esc(s.code)}</pre>
+    </div>`;
+  });
+}
+
+function doFilter(){
+  const q = document.getElementById("q").value.toLowerCase();
+  let list = activeTopic === "all" ? snippets : snippets.filter(s => s.topic === activeTopic);
+  if(q) list = list.filter(s =>
+    s.title.toLowerCase().includes(q) ||
+    s.code.toLowerCase().includes(q)  ||
+    s.label.toLowerCase().includes(q)
+  );
+  render(list);
+}
+
+function setTopic(t, el){
+  activeTopic = t;
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  el.classList.add("active");
+  doFilter();
+}
+
+function cp(id, btn){
+  const s = snippets.find(x => x.id === id);
+  navigator.clipboard.writeText(s.code).then(() => {
+    btn.textContent = "Copied!";
+    btn.classList.add("ok");
+    setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 2000);
+  });
+}
+
+render(snippets);
+</script>
+</body>
+</html>
